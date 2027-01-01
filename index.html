@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Xem Truyền Hình VN</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 10px; background: #141210; color: #f5f0e6; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .header { background: #8b1e1e; color: #fff8eb; padding: 12px 14px; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 18px; float: left; line-height: 30px; }
+  .search-box { float: right; }
+  .search-box input { height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #d9b8b8; font-size: 13px; width: 200px; }
+  @media (max-width: 640px) {
+    .header h1, .search-box { float: none; display: block; }
+    .search-box { margin-top: 8px; }
+    .search-box input { width: 100%; }
+  }
+
+  /* Khung xem truoc */
+  .preview-card { background: #221d1b; border: 1px solid #4a3a35; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .preview-top { overflow: hidden; margin-bottom: 10px; }
+  .p-logo { float: left; width: 72px; height: 48px; background: #fff; border-radius: 6px; padding: 3px; text-align: center; line-height: 42px; margin-right: 12px; overflow: hidden; }
+  .p-logo img { max-width: 100%; max-height: 100%; vertical-align: middle; }
+  .p-meta { overflow: hidden; }
+  .p-title { font-size: 17px; font-weight: bold; color: #fff8eb; }
+  .p-sub { font-size: 12px; color: #d6c8b8; margin-top: 2px; }
+  .p-status { font-size: 12px; color: #fbbf24; margin-top: 3px; }
+  .video-wrap { position: relative; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #3a2f2b; }
+  video { width: 100%; height: 280px; display: block; background: #000; }
+  @media (max-width: 640px) { video { height: 210px; } }
+  .p-actions { margin-top: 10px; }
+  .btn { display: inline-block; padding: 7px 12px; font-size: 13px; font-weight: bold; border-radius: 6px; border: 1px solid #b45309; background: #b45309; color: #fff; text-decoration: none; cursor: pointer; margin-right: 6px; margin-bottom: 4px; }
+  .btn-outline { background: transparent; color: #fde68a; border-color: #fde68a; }
+  .btn-red { background: #8b1e1e; border-color: #8b1e1e; color: #fff; }
+
+  /* Thanh loc nhom */
+  .groups { margin-bottom: 10px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+  .g-btn { display: inline-block; padding: 6px 12px; margin-right: 6px; border-radius: 99px; border: 1px solid #4a3a35; background: #26201e; color: #e7ddd2; font-size: 12px; cursor: pointer; }
+  .g-btn.active { background: #8b1e1e; border-color: #fbbf24; color: #fff; font-weight: bold; }
+
+  /* Luoi kenh */
+  .grid { overflow: hidden; margin: 0 -5px; }
+  .col { width: 25%; float: left; padding: 5px; }
+  @media (max-width: 860px) { .col { width: 33.333%; } }
+  @media (max-width: 560px) { .col { width: 50%; } }
+  .card { background: #221d1b; border: 1px solid #3f332e; border-radius: 10px; padding: 8px; cursor: pointer; height: 132px; overflow: hidden; }
+  .card.active { border-color: #fbbf24; background: #33241f; }
+  .c-logo { height: 64px; background: #fff; border-radius: 6px; text-align: center; line-height: 64px; overflow: hidden; padding: 4px; margin-bottom: 6px; }
+  .c-logo img { max-width: 100%; max-height: 56px; vertical-align: middle; }
+  .c-badge { display: inline-block; color: #8b1e1e; font-weight: bold; font-size: 13px; line-height: 1.2; vertical-align: middle; }
+  .c-name { font-size: 13px; font-weight: bold; color: #fff8eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-meta { font-size: 11px; color: #b8a898; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag-warn { color: #fca5a5; }
+  .clear { clear: both; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>Truyền Hình VN (Preview &amp; Fullscreen)</h1>
+    <div class="search-box">
+      <input type="text" id="q" placeholder="Tìm tên kênh...">
+    </div>
+    <div class="clear"></div>
+  </div>
+
+  <div class="preview-card">
+    <div class="preview-top">
+      <div class="p-logo" id="pLogo"></div>
+      <div class="p-meta">
+        <div class="p-title" id="pTitle">Chọn một kênh bên dưới</div>
+        <div class="p-sub" id="pSub">Nhấn vào logo kênh để xem trước, sau đó bấm Phóng to toàn màn hình.</div>
+        <div class="p-status" id="pStatus">Sẵn sàng.</div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="video-wrap">
+      <video id="player" controls playsinline webkit-playsinline preload="none"></video>
+    </div>
+    <div class="p-actions">
+      <button type="button" class="btn btn-red" id="btnPlay">Phát xem trước</button>
+      <button type="button" class="btn" id="btnFull">Phóng to toàn màn hình</button>
+      <a class="btn btn-outline" id="btnOpen" href="#" target="_blank" rel="noopener">Mở link gốc</a>
+    </div>
+  </div>
+
+  <div class="groups" id="groups"></div>
+  <div class="grid" id="grid"></div>
+  <div class="clear"></div>
+</div>
+
+<script>
+(function() {
+  var channels = [
+    // VTV
+    { id: "vtv1", name: "VTV1 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv1-hd/KenhCoBan.m3u8", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Logo_VTV1_-_%C4%90%C3%A0i_Truy%E1%BB%81n_h%C3%ACnh_Vi%E1%BB%87t_Nam.svg/960px-Logo_VTV1_-_%C4%90%C3%A0i_Truy%E1%BB%81n_h%C3%ACnh_Vi%E1%BB%87t_Nam.svg.png" },
+    { id: "vtv2", name: "VTV2 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv2-hd/KenhCoBan.m3u8", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/VTV2_logo_07-09-2026.png/960px-VTV2_logo_07-09-2026.png" },
+    { id: "vtv3", name: "VTV3", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv3-hd/KenhCoBan.m3u8", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/VTV3_logo_07-09-2026.png/960px-VTV3_logo_07-09-2026.png" },
+    { id: "vtv4", name: "VTV4 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv4-hd/KenhCoBan.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/c/cd/VTV4_logo_2026.png" },
+    { id: "vtv5", name: "VTV5 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://dethich.pw/vtv5/index.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4c/VTV5_logo_2025.png" },
+    { id: "vtv5tnb", name: "VTV5 Tây Nam Bộ HD", group: "VTV", type: "HLS (.m3u8)", url: "https://dethich.pw/vtv5tnb/index.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/d/dd/VTV5_T%C3%A2y_Nam_B%E1%BB%99.webp" },
+    { id: "vtv5tn", name: "VTV5 Tây Nguyên HD", group: "VTV", type: "HLS (.m3u8)", url: "http://dethich.pw/vtv5tn/index.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Logo_m%E1%BB%9Bi_2026.webp" },
+    { id: "vtv6", name: "VTV6", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv6-hd/KenhCoBan.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4e/VTV6_new_logo_2026.webp" },
+    { id: "vtv7", name: "VTV7 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv7-hd/KenhCoBan.m3u8", logo: "https://i.ibb.co/Q3twkrbY/IMG-2681.webp" },
+    { id: "vtv8", name: "VTV8 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv8-hd/KenhCoBan.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f2/VTV8_logo_2026.png" },
+    { id: "vtv9", name: "VTV9 HD", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv9-hd/KenhCoBan.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/3/3b/VTV9_logo_2026.png" },
+    { id: "vtv10", name: "VTV10", group: "VTV", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/vtv10-hd/KenhCoBan.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/VTV10_logo_2026.png/960px-VTV10_logo_2026.png" },
+
+    // HTV
+    { id: "htv1", name: "HTV1", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=190", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/HTV1.png/960px-HTV1.png" },
+    { id: "htv2", name: "HTV2", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=191", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d2/HTV2_-_Vie_Channel.png" },
+    { id: "htv3", name: "HTV3", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=192", logo: "https://upload.wikimedia.org/wikipedia/commons/6/65/HTV3-2018.png" },
+    { id: "htv4", name: "HTV4", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=9", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/HTV4_logo.webp/960px-HTV4_logo.webp.png" },
+    { id: "htv5", name: "HTV5", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=151", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c3/HTV5_Bchannel.png" },
+    { id: "htv7", name: "HTV7", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=193", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c0/HTV7_logo.webp" },
+    { id: "htv9", name: "HTV9", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=194", logo: "https://upload.wikimedia.org/wikipedia/commons/b/bf/HTV9_logo.webp" },
+    { id: "htvsport", name: "HTV Sports", group: "HTV", type: "HLS (.m3u8)", url: "https://dethich.pw/htvthethao/index.m3u8", logo: "https://upload.wikimedia.org/wikipedia/vi/3/3f/HTV_THETHAO_2014.png" },
+    { id: "htvcfam", name: "HTVC Family", group: "HTV", type: "HLS (.m3u8)", url: "https://dethich.pw/htvcgiadinh/index.m3u8", logo: "https://i.ibb.co/BVQtkHgF/IMG-2899.png" },
+    { id: "htvcmov", name: "HTVC Movies", group: "HTV", type: "HLS (.m3u8)", url: "https://dethich.pw/htvcphim/index.m3u8", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/HTVC%20Phim%20HD.png" },
+    { id: "htvcplus", name: "HTVC Plus", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=132", logo: "https://i.ibb.co/BVckCtnc/IMG-2902.png" },
+    { id: "htvctv", name: "HTVC Pure Vietnamese", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=13", logo: "https://upload.wikimedia.org/wikipedia/vi/8/8c/HTVC_thuanviet.png" },
+    { id: "htvctravel", name: "HTVC Travel and Life", group: "HTV", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=133", logo: "https://i.ibb.co/wrLsstBH/IMG-2901.jpg" },
+    { id: "htvcwomen", name: "HTVC Women", group: "HTV", type: "HLS (.m3u8)", url: "https://dethich.pw/htvcphunu/index.m3u8", logo: "https://upload.wikimedia.org/wikipedia/vi/a/a9/HTVC_PHUNU.png" },
+
+    // SCTV
+    { id: "sctv2", name: "SCTV2 SD", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv2/master.m3u8", logo: "https://i.imgur.com/8i5DXIg.png" },
+    { id: "sctv3", name: "SCTV3", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/bsod999cuteptgyoutuber/1234567890/manifest/sctv3/master.m3u8", logo: "https://i.imgur.com/tfk298I.png" },
+    { id: "sctv4", name: "SCTV4", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv4/master.m3u8", logo: "https://i.imgur.com/qkZhzQq.png" },
+    { id: "sctv6", name: "SCTV6", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv6/master.m3u8", logo: "https://i.imgur.com/2oOVS42.png" },
+    { id: "sctv7", name: "SCTV7", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv7/master.m3u8", logo: "https://i.imgur.com/xbIUZYd.png" },
+    { id: "sctv9", name: "SCTV9", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv9/master.m3u8", logo: "https://i.imgur.com/OJMbhow.png" },
+    { id: "sctv11", name: "SCTV11", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv11/master.m3u8", logo: "https://i.imgur.com/ZmFfy9o.png" },
+    { id: "sctv12", name: "SCTV12", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv12/master.m3u8", logo: "https://i.imgur.com/5pDFkH0.png" },
+    { id: "sctv13", name: "SCTV13", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv13/master.m3u8", logo: "https://i.imgur.com/aoz1iDw.png" },
+    { id: "sctv14", name: "SCTV14", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv14/master.m3u8", logo: "https://i.imgur.com/rIqmRNK.png" },
+    { id: "sctv16", name: "SCTV16", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv16/master.m3u8", logo: "https://i.imgur.com/ldCYtvt.png" },
+    { id: "sctv18", name: "SCTV18", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv18/master.m3u8", logo: "https://i.imgur.com/FfUSlgI.png" },
+    { id: "sctv19", name: "SCTV19", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv19/master.m3u8", logo: "https://i.imgur.com/yBAFZRs.png" },
+    { id: "sctv20", name: "SCTV20", group: "SCTV", type: "HLS (.m3u8)", url: "https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv20/master.m3u8", logo: "https://i.imgur.com/7ABZhfZ.png" },
+
+    // Quoc gia & VTVcab ON
+    { id: "antv", name: "An Ninh TV HD", group: "Quốc gia", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=20", logo: "https://static.wikia.nocookie.net/logos/images/1/1a/ANTV_2023.png/revision/latest/scale-to-width-down/512?path-prefix=vi" },
+    { id: "qpvn", name: "QPVN HD", group: "Quốc gia", type: "HLS (.m3u8)", url: "https://liveh12.vtvprime.vn/hls/QPTV/index.m3u8", logo: "https://i.imgur.com/GQO7UNu.png" },
+    { id: "vntoday", name: "Vietnam Today", group: "Quốc gia", type: "HLS (.m3u8)", url: "https://live.tvon.vn/s8/hls/vntoday/index.m3u8", logo: "https://i.imgur.com/xW9rY7s.png" },
+    { id: "onbibi", name: "ON BiBi", group: "VTVcab ON", type: "HLS (.m3u8)", url: "http://tldigital-vtvcab-tl4941320.duckdns.org:18080/263.m3u8?AdaptiveType=HLS", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/VTVCab8%20-%20ON%20BiBi.png" },
+    { id: "oncine", name: "ON Cine", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=176", logo: "https://i.ibb.co/Jw0J5fnW/IMG-2509.png" },
+    { id: "onechannel", name: "ON E Channel", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=182", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/VTVCab5%20-%20ON%20E%20Channel.png" },
+    { id: "oninfo", name: "ON Info TV", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=189", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/VTVCab9%20-%20ON%20Info%20TV.png" },
+    { id: "onkids", name: "ON Kids", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=179", logo: "https://i.ibb.co/RGsg8XfM/IMG-2512.webp" },
+    { id: "onlife", name: "ON Life", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=188", logo: "https://i.ibb.co/XxtcgQQv/IMG-2513.webp" },
+    { id: "onmovies", name: "ON Movies", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=181", logo: "https://i.ibb.co/fdbgvtT8/IMG-2523.webp" },
+    { id: "onmusic", name: "ON Music", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=185", logo: "https://i.ibb.co/DHk2gv86/IMG-2524.webp" },
+    { id: "ono2tv", name: "ON O2TV", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=136", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/VTVCab7%20-%20ON%20O2TV.png" },
+    { id: "onstyle", name: "ON Style TV", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=184", logo: "https://i.ibb.co/JFw65Mtk/IMG-2529.webp" },
+    { id: "ontrending", name: "ON Trending TV", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=186", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/VTVCab17%20-%20ON%20Trending%20TV.png" },
+    { id: "ondramas", name: "ON Vie Dramas", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=177", logo: "https://i.ibb.co/VptvgFVx/IMG-2530.webp" },
+    { id: "ongiaitri", name: "ON Vie Giải Trí", group: "VTVcab ON", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=180", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/VTVCab1%20-%20ON%20Vie%20GI%E1%BA%A2I%20TR%C3%8D.png" },
+
+    // Dia phuong
+    { id: "qntv", name: "Quảng Ngãi TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://live.mediatech.vn/live/285aaa79b4b265a457d81bb72bc32e2c114/chunklist.m3u8", logo: "https://i.imgur.com/QckiN3H.png" },
+    { id: "qnamtv", name: "Quảng Nam TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=80", logo: "https://i.imgur.com/uWiOoVg.png" },
+    { id: "drt1", name: "Đà Nẵng TV 1", group: "Địa phương", type: "HLS (.m3u8)", url: "https://live.mediatech.vn/live/285b59a111d76974225a8e3004bfc31a509/chunklist.m3u8", logo: "https://i.imgur.com/EOMuO1z.png" },
+    { id: "drt2", name: "Đà Nẵng TV 2", group: "Địa phương", type: "HLS (.m3u8)", url: "https://live.mediatech.vn/live/2859145290d0d7947ef88b6240123b62474/chunklist.m3u8", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/Logo%20kh%C3%A1c/DRT%20-%20Da%20Nang%20TV/DRT2%20-%20Truy%E1%BB%81n%20h%C3%ACnh%20%C4%90%C3%A0%20N%E1%BA%B5ng%202%20%E2%80%A2%20B%E1%BA%A3n%202.png" },
+    { id: "hanoi1", name: "HanoiTV1", group: "Địa phương", type: "HLS (.m3u8)", url: "https://liveh34.vtvprime.vn/hls/HANOI1TV/index.m3u8", logo: "https://i.imgur.com/Je3K25E.png" },
+    { id: "thvl1", name: "Vĩnh Long TV 1", group: "Địa phương", type: "HLS (.m3u8)", url: "https://dethich.pw/thvl1/index.m3u8", logo: "https://i.imgur.com/5YFsqPx.png" },
+    { id: "thvl2", name: "Vĩnh Long TV 2", group: "Địa phương", type: "HLS (.m3u8)", url: "https://1011154949.vnns.net/CDN-FPT02/THVL2-HD-1080p/playlist.m3u8", logo: "https://i.imgur.com/iluoazf.png" },
+    { id: "thvl3", name: "Vĩnh Long TV 3", group: "Địa phương", type: "HLS (.m3u8)", url: "https://dethich.pw/thvl3/index.m3u8", logo: "https://i.imgur.com/OQXEhqu.png" },
+    { id: "thvl4", name: "Vĩnh Long TV 4", group: "Địa phương", type: "HLS (.m3u8)", url: "https://dethich.pw/thvl4/index.m3u8", logo: "https://i.imgur.com/ARhIkvR.png" },
+    { id: "thvl5", name: "Vĩnh Long TV 5", group: "Địa phương", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=91", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/Truy%E1%BB%81n%20h%C3%ACnh%20V%C4%A9nh%20Long%205%20HD.png" },
+    { id: "nghean", name: "Nghệ An TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://live.mediatech.vn/live/2859591eef2e92249b682db021f4247c364/chunklist.m3u8", logo: "https://i.imgur.com/d9YEEwC.png" },
+    { id: "hatinh", name: "Hà Tĩnh TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://cohauw9bgpvod.vcdn.cloud/httv1/index.m3u8", logo: "https://i.imgur.com/4yIgKKx.png" },
+    { id: "cantho1", name: "Cần Thơ TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://tldigital-lemonplay01-mrvibes-tl2848277.duckdns.org:8443/abr/ct1/v0/playlist.m3u8", logo: "https://i.ibb.co/MDhNH26J/cantho1-2025.png" },
+    { id: "cantho2", name: "Cần Thơ TV 2", group: "Địa phương", type: "HLS (.m3u8)", url: "https://live.canthotv.vn/cs2/live.stream/playlist.m3u8", logo: "https://i.ibb.co/JjVvkMsf/cantho2-2025.png" },
+    { id: "cantho3", name: "Cần Thơ TV 3", group: "Địa phương", type: "HLS (.m3u8)", url: "https://tldigital-lemonplay01-mrvibes-tl2848277.duckdns.org:8443/abr/ct3/v0/playlist.m3u8", logo: "https://i.ibb.co/d4G2PD9s/cantho3-2025.png" },
+    { id: "dongnai1", name: "Đồng Nai TV 1", group: "Địa phương", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=53", logo: "https://i.imgur.com/oQyioVa.png" },
+    { id: "dongnai2", name: "Đồng Nai TV 2", group: "Địa phương", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=255", logo: "https://i.imgur.com/tNKPSkO.png" },
+    { id: "dongnai3", name: "Đồng Nai TV 3", group: "Địa phương", type: "HLS (.m3u8)", url: "https://dethich.pw/dongnai3/index.m3u8", logo: "https://i.imgur.com/6P39BiA.png" },
+    { id: "dongthap", name: "Đồng Tháp TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://tldigital-babikieumypt-22th2.duckdns.org/THDT/thdttv/chunklist.m3u8", logo: "https://i.ibb.co/XFX7yw0/logo2-1.png" },
+    { id: "tiengiang", name: "Tiền Giang TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://618b88f69e53b.streamlock.net/THDT2/thdttv2/chunklist.m3u8", logo: "https://i.imgur.com/yonKxgZ.png" },
+    { id: "angiang", name: "An Giang TV 1", group: "Địa phương", type: "HLS (.m3u8)", url: "https://luuchieu.truyenhinhso.vn/media/live/EC0F7C1B237EB60327827853/index.m3u8", logo: "https://i.imgur.com/mgp6RAU.png" },
+    { id: "camau", name: "Cà Mau TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://tv.ctvcamau.vn/live/tv/tv.m3u8", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/Logo%20kh%C3%A1c/CTV%20-%20Truy%E1%BB%81n%20h%C3%ACnh%20C%C3%A0%20Mau%20HD/CTV%20-%20Truy%E1%BB%81n%20h%C3%ACnh%20C%C3%A0%20Mau.png" },
+    { id: "daklak", name: "Đắk Lắk TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://cdn.drt.vn/live/285a27750861b964c27af22091662a74f2f/chunklist.m3u8", logo: "https://i.imgur.com/gFfZvTW.png" },
+    { id: "gialai", name: "Gia Lai TV", group: "Địa phương", type: "HLS (.m3u8)", url: "http://tldigital-17th06day-tl9648290.duckdns.org/tv.m3u8", logo: "https://i.imgur.com/oUSJX0X.png" },
+    { id: "haiphong", name: "Hải Phòng TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://toiyeuvietnam.dpdns.org/TuyetDoiKhongKinhDoanh/hai-phong/KenhCoBan.m3u8", logo: "" },
+    { id: "hungyen", name: "Hưng Yên TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://ott3.nethubtv.vn/live/hungyentv/playlist.m3u8", logo: "https://i.imgur.com/TH1DWdm.png" },
+    { id: "thainguyen", name: "Thái Nguyên TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://streaming.thainguyentv.vn/hls/livestream.m3u8", logo: "https://thainguyentv.vn/modules/frontend/themes/ptthtn/images/logo.png" },
+    { id: "tayninh", name: "Tây Ninh TV", group: "Địa phương", type: "HLS (.m3u8)", url: "https://live-hq.evgcdn.net/live/2851dc2c9af68834814a89e61db0faee561/chunklist.m3u8", logo: "https://raw.githubusercontent.com/HaNoiIPTV/HaNoiIPTV.m3u/refs/heads/master/Logo%20kh%C3%A1c/TTV11%20-%20Truy%E1%BB%81n%20h%C3%ACnh%20T%C3%A2y%20Ninh%20HD/TTV11%20-%20Truy%E1%BB%81n%20h%C3%ACnh%20T%C3%A2y%20Ninh.png" },
+
+    // Quoc te & Giai tri (them canh bao neu la RTP / API)
+    { id: "tvbvn", name: "TVB Vietnam", group: "Tổng hợp", type: "HLS (.m3u8)", url: "https://amg01868-amg01868c3-tvbanywhere-us-4491.playouts.now.amagi.tv/playlist/amg01868-tvbusa-tvbvietnam-tvbanywhereus/playlist.m3u8", logo: "https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/TVB%20Vietnam.jpeg" },
+    { id: "outdoor", name: "Outdoor Channel", group: "Tổng hợp", type: "HLS (.m3u8)", url: "https://freem3u.xyz/api/live/play.m3u8?vid=216", logo: "https://i.imgur.com/Kh4MWaY.png" },
+    { id: "hbo", name: "HBO Asia", group: "RTP/Khác", type: "RTP (Không chạy Safari)", warn: true, url: "http://antm.dynu.net:14285/rtp/232.84.1.19:8088", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/HBO_Asia.png/960px-HBO_Asia.png" },
+    { id: "cinemax", name: "Cinemax Asia", group: "RTP/Khác", type: "RTP (Không chạy Safari)", warn: true, url: "http://antm.dynu.net:14285/rtp/232.84.1.20:8094", logo: "https://i.imgur.com/c8crJfA.png" },
+    { id: "axn", name: "AXN Asia", group: "RTP/Khác", type: "RTP (Không chạy Safari)", warn: true, url: "http://antm.dynu.net:14285/rtp/232.84.1.14:8058", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png" },
+    { id: "cn", name: "Cartoon Network", group: "RTP/Khác", type: "RTP (Không chạy Safari)", warn: true, url: "http://antm.dynu.net:14285/rtp/232.84.1.16:8070", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" },
+    { id: "cbeebies", name: "CBeebies Asia", group: "RTP/Khác", type: "RTP (Không chạy Safari)", warn: true, url: "http://antm.dynu.net:14285/rtp/232.84.3.200:11122", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/1/16/CBeebies.svg/960px-CBeebies.svg.png" }
+  ];
+
+  var groupList = ["Tất cả", "VTV", "HTV", "SCTV", "VTVcab ON", "Quốc gia", "Địa phương", "Tổng hợp", "RTP/Khác"];
+  var currentGroup = "Tất cả";
+  var currentId = "";
+
+  var player = document.getElementById("player");
+  var pLogo = document.getElementById("pLogo");
+  var pTitle = document.getElementById("pTitle");
+  var pSub = document.getElementById("pSub");
+  var pStatus = document.getElementById("pStatus");
+  var btnPlay = document.getElementById("btnPlay");
+  var btnFull = document.getElementById("btnFull");
+  var btnOpen = document.getElementById("btnOpen");
+  var groupsEl = document.getElementById("groups");
+  var gridEl = document.getElementById("grid");
+  var qEl = document.getElementById("q");
+
+  function setLogoHtml(el, ch) {
+    if (ch.logo) {
+      el.innerHTML = '<img src="' + ch.logo + '" alt="' + ch.name + '">';
+      var img = el.getElementsByTagName("img")[0];
+      img.onerror = function() {
+        el.innerHTML = '<span class="c-badge">' + ch.name + '</span>';
+      };
+    } else {
+      el.innerHTML = '<span class="c-badge">' + ch.name + '</span>';
+    }
+  }
+
+  function selectChannel(ch, autoPlay) {
+    currentId = ch.id;
+    setLogoHtml(pLogo, ch);
+    pTitle.innerHTML = ch.name;
+    pSub.innerHTML = ch.group + " • " + ch.type;
+    btnOpen.href = ch.url;
+    if (ch.logo) {
+      player.setAttribute("poster", ch.logo);
+    } else {
+      player.removeAttribute("poster");
+    }
+    player.src = ch.url;
+
+    if (ch.warn) {
+      pStatus.innerHTML = "Lưu ý: luồng RTP/API thường không phát trực tiếp trên Safari.";
+    } else if (autoPlay) {
+      pStatus.innerHTML = "Đang tải xem trước: " + ch.name + "...";
+      var p = player.play();
+      if (p && p.catch) {
+        p.catch(function() {
+          pStatus.innerHTML = "Bấm nút Play trên khung video để bắt đầu xem trước " + ch.name + ".";
+        });
+      }
+    } else {
+      pStatus.innerHTML = "Đã chọn " + ch.name + ". Nhấn Phát xem trước hoặc Phóng to toàn màn hình.";
+    }
+
+    var cards = gridEl.getElementsByClassName("card");
+    for (var i = 0; i < cards.length; i++) {
+      var isAct = cards[i].getAttribute("data-id") === ch.id;
+      cards[i].className = isAct ? "card active" : "card";
+    }
+  }
+
+  function renderGroups() {
+    var html = "";
+    for (var i = 0; i < groupList.length; i++) {
+      var g = groupList[i];
+      html += '<button type="button" class="g-btn' + (g === currentGroup ? " active" : "") + '" data-g="' + g + '">' + g + '</button>';
+    }
+    groupsEl.innerHTML = html;
+    var btns = groupsEl.getElementsByTagName("button");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].onclick = function() {
+        currentGroup = this.getAttribute("data-g");
+        renderGroups();
+        renderGrid();
+      };
+    }
+  }
+
+  function renderGrid() {
+    var kw = (qEl.value || "").
